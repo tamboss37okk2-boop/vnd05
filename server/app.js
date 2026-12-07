@@ -2,7 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
 import { randomUUID } from 'node:crypto'
-import { put } from '@vercel/blob'
+import { del, put } from '@vercel/blob'
 
 const app = express()
 let databaseConnection
@@ -43,6 +43,27 @@ const defaultProfile = {
   electronicCardFileName: '',
   citizenQrImage: '',
   citizenQrFileName: '',
+}
+
+const profileImageFields = [
+  'avatarImage',
+  'frontCardImage',
+  'backCardImage',
+  'electronicCardImage',
+  'citizenQrImage',
+]
+
+function isProfileBlobUrl(value) {
+  if (typeof value !== 'string') return false
+
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:'
+      && url.hostname.endsWith('.public.blob.vercel-storage.com')
+      && url.pathname.startsWith('/profile-images/')
+  } catch {
+    return false
+  }
 }
 
 async function connectDatabase() {
@@ -120,6 +141,7 @@ app.get('/api/profile', async (_req, res) => {
 app.put('/api/profile', async (req, res) => {
   try {
     await connectDatabase()
+    const previousProfile = await Profile.findOne().sort({ createdAt: -1 })
     const profileData = Object.fromEntries(
       Object.keys(defaultProfile).map((field) => [
         field,
@@ -130,6 +152,29 @@ app.put('/api/profile', async (req, res) => {
       {},
       profileData,
       { new: true, upsert: true, setDefaultsOnInsert: true, sort: { createdAt: -1 } },
+    )
+
+    const currentImageUrls = new Set(
+      profileImageFields
+        .map((field) => profile[field])
+        .filter((url) => typeof url === 'string'),
+    )
+    const replacedBlobUrls = [
+      ...new Set(
+        profileImageFields
+          .map((field) => previousProfile?.[field])
+          .filter(isProfileBlobUrl),
+      ),
+    ].filter((url) => !currentImageUrls.has(url))
+
+    await Promise.all(
+      replacedBlobUrls.map(async (url) => {
+        try {
+          await del(url)
+        } catch (error) {
+          console.error(`Failed to delete replaced Vercel Blob image ${url}:`, error)
+        }
+      }),
     )
 
     res.json(profile)

@@ -17,4 +17,6 @@ Create a **Public** Blob store from the Vercel project's **Storage** tab and con
 
 The app stores uploaded image URLs in MongoDB. Existing ImgBB image URLs continue to work; new uploads go to Vercel Blob. Uploads are limited to 3 MB.
 
+When a profile image is replaced and the profile update succeeds, the previous image is automatically deleted from Vercel Blob if no image field in that profile still uses it. Existing ImgBB URLs are not deleted.
+
 Blob URLs are public. Do not upload real identity-card or QR images to this store. For local uploads, set `BLOB_READ_WRITE_TOKEN` in `.env`. Run the Express server with `npm run server` and the frontend with `npm run dev`; Vite proxies `/api` requests to `http://localhost:3000`.
