@@ -138,7 +138,7 @@ app.put('/api/profile', async (req, res) => {
     const profile = await Profile.findOneAndUpdate(
       {},
       profileData,
-      { new: true, upsert: true, setDefaultsOnInsert: true },
+      { new: true, upsert: true, setDefaultsOnInsert: true, sort: { createdAt: -1 } },
     )
 
     res.json(profile)
