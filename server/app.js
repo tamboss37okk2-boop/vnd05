@@ -1,6 +1,8 @@
 import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
+import { randomUUID } from 'node:crypto'
+import { put } from '@vercel/blob'
 
 const app = express()
 let databaseConnection
@@ -67,45 +69,34 @@ app.get('/api/health', (_req, res) => {
 })
 
 app.post('/api/images', async (req, res) => {
-  const apiKey = process.env.IMGBB_API_KEY
   const image = req.body?.image
-
-  if (!apiKey) {
-    return res.status(503).json({ error: 'Chưa cấu hình IMGBB_API_KEY trong biến môi trường' })
-  }
 
   if (typeof image !== 'string') {
     return res.status(400).json({ error: 'Ảnh tải lên không hợp lệ' })
   }
 
-  const imageMatch = /^data:image\/[a-zA-Z0-9.+-]+;base64,([A-Za-z0-9+/]+={0,2})$/.exec(image)
-  const base64Image = imageMatch?.[1]
-  if (!base64Image) {
+  const imageMatch = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/]+={0,2})$/.exec(image)
+  if (!imageMatch) {
     return res.status(400).json({ error: 'Ảnh tải lên không hợp lệ' })
   }
 
-  if (base64Image.length > 4 * 1024 * 1024) {
+  const [, contentType, base64Image] = imageMatch
+  const imageBuffer = Buffer.from(base64Image, 'base64')
+  if (imageBuffer.byteLength > 3 * 1024 * 1024) {
     return res.status(413).json({ error: 'Ảnh không được vượt quá 3 MB' })
   }
 
   try {
-    const formData = new FormData()
-    formData.append('image', base64Image)
-    const uploadResponse = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      body: formData,
+    const extension = contentType.split('/')[1].replace(/[^a-zA-Z0-9]/g, '') || 'image'
+    const blob = await put(`profile-images/${randomUUID()}.${extension}`, imageBuffer, {
+      access: 'public',
+      addRandomSuffix: true,
+      contentType,
     })
-    const result = await uploadResponse.json()
-
-    if (!uploadResponse.ok || !result.success || typeof result.data?.url !== 'string') {
-      console.error('ImgBB upload rejected the image:', result.error?.message || uploadResponse.status)
-      return res.status(502).json({ error: 'ImgBB không thể lưu ảnh. Hãy kiểm tra API key và thử lại.' })
-    }
-
-    res.json({ url: result.data.url })
+    res.json({ url: blob.url })
   } catch (error) {
-    console.error('ImgBB upload failed:', error)
-    res.status(502).json({ error: 'Không thể kết nối ImgBB để lưu ảnh' })
+    console.error('Vercel Blob upload failed:', error)
+    res.status(502).json({ error: 'Không thể lưu ảnh vào Vercel Blob. Kiểm tra Blob Store đã kết nối với project.' })
   }
 })
 

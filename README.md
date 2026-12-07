@@ -33,12 +33,12 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 
 ## Backend and image uploads
 
-Copy `.env.example` to `.env`, then configure `MONGODB_URI` and `IMGBB_API_KEY`.
-Keep `.env` private; the ImgBB API key is used by the backend and is never sent
-to the browser. Run the API with `npm run server` and the frontend with
-`npm run dev`. Images uploaded in Shortcut Access are hosted by ImgBB, and their
-URLs and profile data are saved in MongoDB as the shared source of truth; the
-browser does not keep a local profile fallback. MongoDB must be available for
-profile changes to persist across browsers and devices.
+Copy `.env.example` to `.env`, then configure `MONGODB_URI` and a
+`BLOB_READ_WRITE_TOKEN` for local image uploads. Run the API with `npm run server`
+and the frontend with `npm run dev`. Uploaded image URLs and profile data are
+saved in MongoDB as the shared source of truth; the browser does not keep a local
+profile fallback. MongoDB must be available for profile changes to persist
+across browsers and devices.
 
-For deploying the frontend and API together on Vercel, see [DEPLOYMENT.md](./DEPLOYMENT.md).
+For deploying the frontend, API, and image storage together on Vercel, see
+[DEPLOYMENT.md](./DEPLOYMENT.md).

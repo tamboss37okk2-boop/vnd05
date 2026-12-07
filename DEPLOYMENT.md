@@ -9,11 +9,12 @@ The Vite frontend and Express API are deployed from the project root. Vercel ser
 - Output directory: `dist`
 - Root directory: the repository root
 
-Add these environment variables in the Vercel project settings for each deployment environment:
+Set `MONGODB_URI` in the Vercel project settings for Production and Preview.
 
-- `MONGODB_URI`: the MongoDB connection string
-- `IMGBB_API_KEY`: the ImgBB API key
+## Image storage
 
-Do not commit these values or set `VITE_API_URL` for a same-domain deployment. The app calls `/api/...` on its current domain.
+Create a **Public** Blob store from the Vercel project's **Storage** tab and connect it to this project for Production and Preview. Vercel provides the Blob credentials to the serverless function; no ImgBB API key is needed. After connecting the store, redeploy the project.
 
-Vercel Functions limit request bodies, so image uploads are limited to 3 MB. For local development, run the Express server with `npm run server` and the frontend with `npm run dev`; Vite proxies `/api` requests to `http://localhost:3000`.
+The app stores uploaded image URLs in MongoDB. Existing ImgBB image URLs continue to work; new uploads go to Vercel Blob. Uploads are limited to 3 MB.
+
+Blob URLs are public. Do not upload real identity-card or QR images to this store. For local uploads, set `BLOB_READ_WRITE_TOKEN` in `.env`. Run the Express server with `npm run server` and the frontend with `npm run dev`; Vite proxies `/api` requests to `http://localhost:3000`.

@@ -335,7 +335,7 @@ function ShortcutAccessScreen({
                       const result = await response.json() as { url?: string; error?: string }
 
                       if (!response.ok || !result.url) {
-                        throw new Error(result.error || 'Không thể lưu ảnh lên ImgBB.')
+                        throw new Error(result.error || 'Không thể lưu ảnh lên Vercel Blob.')
                       }
 
                       onProfileChange({
@@ -343,7 +343,7 @@ function ShortcutAccessScreen({
                         [field.fileNameKey]: file.name,
                       } as Partial<ShortcutProfile>)
                     } catch (error) {
-                      setImageUploadError(error instanceof Error ? error.message : 'Không thể lưu ảnh lên ImgBB.')
+                      setImageUploadError(error instanceof Error ? error.message : 'Không thể lưu ảnh lên Vercel Blob.')
                     } finally {
                       setUploadingImage(false)
                       event.target.value = ''
@@ -356,7 +356,7 @@ function ShortcutAccessScreen({
           ))}
           {(uploadingImage || imageUploadError || profileSyncError) && (
             <p className="image-upload-status" role="status" aria-live="polite">
-              {uploadingImage ? 'Đang tải ảnh lên ImgBB...' : imageUploadError || profileSyncError}
+              {uploadingImage ? 'Đang tải ảnh lên Vercel Blob...' : imageUploadError || profileSyncError}
             </p>
           )}
         </main>
