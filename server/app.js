@@ -89,10 +89,10 @@ app.post('/api/images', async (req, res) => {
   }
 
   try {
-    const formData = new URLSearchParams({ image: base64Image })
+    const formData = new FormData()
+    formData.append('image', base64Image)
     const uploadResponse = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: formData,
     })
     const result = await uploadResponse.json()
