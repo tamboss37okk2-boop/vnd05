@@ -129,7 +129,12 @@ app.get('/api/profile', async (_req, res) => {
 app.put('/api/profile', async (req, res) => {
   try {
     await connectDatabase()
-    const profileData = { ...defaultProfile, ...req.body }
+    const profileData = Object.fromEntries(
+      Object.keys(defaultProfile).map((field) => [
+        field,
+        req.body?.[field] ?? defaultProfile[field],
+      ]),
+    )
     const profile = await Profile.findOneAndUpdate(
       {},
       profileData,
